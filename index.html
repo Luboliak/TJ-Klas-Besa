@@ -94,6 +94,17 @@ nav small{display:block;font-size:11px;opacity:.6;font-family:Roboto,sans-serif}
 .res.V{background:var(--win)} .res.P{background:var(--loss)} .res.R{background:var(--draw)} .res.x{background:none;border:1px solid var(--line)}
 .kolo{font-family:var(--cond);color:var(--mute);margin:14px 4px 2px;font-size:14px}
 
+/* partneri, profil, heslá a pomocné štýly */
+.neg{color:#e06666}
+.partner{margin:18px 0 6px}.partner>small{display:block;color:var(--mute);font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+.partner a+a{margin-top:8px}.partner a{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none}
+.partner a b{font-family:var(--cond);font-size:18px}.partner a span{grid-column:1;color:var(--mute);font-size:13px}.partner a i{grid-row:1/3;grid-column:2;font-style:normal;font-size:24px;color:var(--mute)}
+.mztr{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.mztr>div{flex:1;min-width:0}.mztr>div small{display:block;color:var(--mute);font-size:12.5px}
+.mztr .btn small{display:block;font-size:10px;opacity:.75}
+.psopr{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.janav{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--panel)}.janav summary{font-weight:700;cursor:pointer}.janav h3{font-size:15px;margin:12px 0 4px}.janav ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}.janav li{margin:3px 0}
+.trmes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 6px}.trmes label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}.trmes label.on{border-color:var(--acc,#f2c200)}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14.5px}
 /* dochádzka / výplata */
 .zbox{border:1px solid #e0a040;border-radius:10px;padding:10px 12px;margin:0 0 12px}.zbox>div{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;font-size:14px}
 .zbadge{font-size:11px;background:#e0a040;color:#000;border-radius:6px;padding:1px 6px;vertical-align:middle}
@@ -1643,12 +1654,15 @@ async function psApi(akcia,extra){
 function psMsg(p){ return `Ahoj ${p.meno.split(' ')[0]}, tvoje osobné heslo do appky TJ Klas Beša: ${fmtKod(p.kod)}\nOtvor ${WEB_URL} a zadaj ho. Heslo funguje len na jednom telefóne, nikomu ho neposielaj.`; }
 /* Partneri klubu: odkaz na stránku sponzora, server počíta zobrazenia a prekliky */
 const PARTNERI=[{id:'steiner', nazov:'Steiner Modular', popis:'Modulové a mobilné kontajnery na mieru · Štúrovo', url:'https://steinermodular.sk/'},
-  {id:'luna', nazov:'LUNA BUILD', popis:'Strechy, väzníkové krovy a tesárske práce · Instagram', url:'https://www.instagram.com/_luna.build_/'}];
+  {id:'luna', nazov:'LUNA BUILD', popis:'Strechy, väzníkové krovy a tesárske práce · Instagram', url:'https://www.instagram.com/_luna.build_/'},
+  {id:'lcmont', nazov:'L & C mont Slovakia s.r.o.', popis:'Zámočnícke, natieračské a maliarske práce · Beša · FinStat', url:'https://finstat.sk/43857701'},
+  {id:'bistro', nazov:'Mini bistro Beša', popis:'Ľuboš Skačan · Beša', url:''},
+  {id:'obec', nazov:'Obec Beša', popis:'besa.sk', url:'https://www.besa.sk/'}];
 let PART_ZOBR=false;
 function partnerHtml(){
   if(!PARTNERI.length) return '';
   if(!PART_ZOBR&&PROXY){ PART_ZOBR=true; PARTNERI.forEach(p=>{ try{ fetch(PROXY+'/partner/zobr?id='+p.id,{method:'POST',keepalive:true}); }catch(e){} }); }
-  return '<div class="partner"><small>'+(PARTNERI.length>1?'Partneri klubu':'Partner klubu')+'</small>'+PARTNERI.map(p=>`<a href="${p.url}" target="_blank" rel="noopener" data-partner="${p.id}"><b>${esc(p.nazov)}</b><span>${esc(p.popis)}</span><i>›</i></a>`).join('')+'</div>';
+  return '<div class="partner"><small>'+(PARTNERI.length>1?'Partneri klubu':'Partner klubu')+'</small>'+PARTNERI.map(p=>p.url?`<a href="${p.url}" target="_blank" rel="noopener" data-partner="${p.id}"><b>${esc(p.nazov)}</b><span>${esc(p.popis)}</span><i>›</i></a>`:`<a class="bez"><b>${esc(p.nazov)}</b><span>${esc(p.popis)}</span></a>`).join('')+'</div>';
 }
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-partner]'); if(a&&PROXY){ try{ navigator.sendBeacon?navigator.sendBeacon(PROXY+'/partner/klik?id='+a.dataset.partner):fetch(PROXY+'/partner/klik?id='+a.dataset.partner,{method:'POST',keepalive:true}); }catch(err){} } },true);
 let PSTAT=null;
