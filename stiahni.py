@@ -434,16 +434,17 @@ def scrape_group(lg, prev):
 def scrape_turnaj(lg, prev):
     """Jednorazový turnaj (napr. halový turnaj ZsFZ). Sportnet ukazuje skupiny len cez karty na webe,
     preto sa zápasy berú zo stránky súťaže a zo stránok Beše (program, výsledky) podľa zoznamu tímov."""
-    B = lg['url']
+    B = lg.get('url')
     names = list(dict.fromkeys(lg.get('timy', []) + [US]))
     team = TEAM_URL
-    got = get_many([B, B + 'vysledky/', B + 'program/', team + 'program/', team + 'vysledky/'])
+    zvaz = lg.get('zvaz', 'zsfz')  # zápasy turnaja sa spoznajú podľa zväzu v adrese zápasu
+    got = get_many([B, B + 'vysledky/', B + 'program/', team + 'program/', team + 'vysledky/']) if B else {}
     ms = {m['id']: dict(m) for m in prev.get('matches', [])}
     for u, soup in got.items():
         if soup is None:
             continue
         for m in parse_matches(soup, names):
-            if '/zsfz/zapas/' not in m['url'] or m['home'] not in names or m['away'] not in names:
+            if f'/{zvaz}/zapas/' not in m['url'] or m['home'] not in names or m['away'] not in names:
                 continue
             merge(ms, m)
     if not any(US in (m['home'], m['away']) for m in ms.values()):

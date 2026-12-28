@@ -7,7 +7,7 @@
 
 import { kviz } from './kviz.js';
 import { klubKviz, kqInit, kqBoard } from './kviz-klub.js';
-import { manazer, mzInit } from './manazer.js';
+// Beša manažér zrušený 28.12.2026 – kód ostáva ako záloha v manazer.js (nie je pripojený), tabuľky mz_* v databáze ostávajú.
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -181,7 +181,6 @@ export class ChatRoom {
       ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS fails (t INTEGER)`);
       // osobné heslá na web: jedno heslo = jeden telefón
       kqInit((q, ...a) => ctx.storage.sql.exec(q, ...a));
-      mzInit((q, ...a) => ctx.storage.sql.exec(q, ...a));
       ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS partner (id TEXT, den TEXT, zobr INTEGER DEFAULT 0, klik INTEGER DEFAULT 0, PRIMARY KEY (id, den))`);
       ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS ark_sess (tok TEXT PRIMARY KEY, meno TEXT, hra TEXT, t0 INTEGER, done INTEGER DEFAULT 0, score INTEGER, dur INTEGER)`);
       ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS ziadosti (mn TEXT, meno TEXT, m TEXT, at INTEGER, PRIMARY KEY (mn, m))`);
@@ -273,9 +272,7 @@ export class ChatRoom {
         const se = best && rows(`SELECT dur FROM ark_sess WHERE hra='pk' AND done=1 AND meno=? AND score=? ORDER BY t0 DESC LIMIT 1`, n, best.score)[0];
         pkInfo[m + '|' + n] = { score: best ? best.score : null, dur: se ? se.dur : null };
       }
-      // bonus v manažérovi dostáva víťaz pohára (kľúč „majster“ ostáva kvôli starším verziám appky)
-      const mz = rows('SELECT id, pohar FROM mz_sez WHERE archiv IS NOT NULL').map(x => { let p = {}; try { p = JSON.parse(x.pohar || '{}') || {}; } catch (e) {} const k = (p.kola || [])[(p.kola || []).length - 1];
-        return p.vitaz ? { id: x.id, majster: p.vitaz, vitaz: p.vitaz, koniec: k ? k.den : null } : null; }).filter(x => x && x.koniec);
+      const mz = []; // manažér zrušený
       return json({ kq, pk, pkInfo, mz, mvp: this.mvpSummary().map(p => ({ id: p.id, title: p.title, closes: p.closes, mena: p.winners })) }, 200, { 'Cache-Control': 'no-store' });
     }
 
@@ -390,7 +387,7 @@ export class ChatRoom {
       this.ctx.storage.sql.exec('INSERT INTO ark_sess (tok, meno, hra, t0) VALUES (?, ?, ?, ?)', tok, meno, hra, Date.now());
       return json({ tok });
     }
-    if (path.startsWith('/mz/')) { const m = String(body.meno || '').trim().replace(/\s+/g, ' ').slice(0, 60); if (!m) return json({ error: 'Chýba meno' }, 400); return manazer(this, path, body, m, (q, ...a) => this.rows(q, ...a), (q, ...a) => this.ctx.storage.sql.exec(q, ...a)); }
+    if (path.startsWith('/mz/')) return json({ error: 'Beša manažér bol zrušený.' }, 410);
     if (path.startsWith('/hra/kq/')) return klubKviz(this, path, body, String(body.meno || '').trim().replace(/\s+/g, ' ').slice(0, 60), skDate);
 
     if (path === '/tip/mine') {

@@ -6,6 +6,26 @@
     "home": true
   },
   {
+    "id": "obfz-lv-hala-2027",
+    "name": "XXII. Zimný halový turnaj o Pohár ObFZ Levice",
+    "turnaj": true,
+    "den": "2027-01-23",
+    "miesto": "Levice, športová hala",
+    "popis": "Hrá 8 najlepších tímov VII. ligy po jeseni. Rozpis zápasov doplníme, keď ho ObFZ zverejní.",
+    "timy": [
+      "TJ Klas Beša",
+      "SC Hronské Kľačany",
+      "TJ Družstevník Hontianska Vrbica",
+      "ŠK Nová Dedina",
+      "ŠK Čajkov",
+      "TJ Družstevník Vyškovce nad Ipľom",
+      "FK Jur nad Hronom",
+      "FK TJ Lokomotíva Kozárovce"
+    ],
+    "hlasovanie_od": "2027-01-23T15:00",
+    "zapasy": []
+  },
+  {
     "id": "zsfz-hala",
     "name": "Halový turnaj o Pohár predsedu ZsFZ",
     "url": "https://sportnet.sme.sk/futbalnet/z/zsfz/s/halovy-turnaj-o-pohar-predsedu-zsfz/",
