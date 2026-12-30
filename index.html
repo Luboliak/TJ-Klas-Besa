@@ -1637,7 +1637,7 @@ function restoreFile(){
   inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return;
     try{ const j=JSON.parse(await f.text()); if(!Array.isArray(j.players)||!Array.isArray(j.events)) throw new Error('nie je to záloha tejto appky');
       if(!confirm('Nahradiť súčasné údaje zálohou? ('+j.players.length+' hráčov, '+j.events.length+' záznamov)')) return;
-      D={players:j.players,events:j.events,rates:j.rates||{trening:0,zapas:0},paid:j.paid||{},syncOd:j.syncOd,miss:j.miss,fines:j.fines||[]}; save(); render(); toast('Záloha načítaná');
+      D=Object.assign({}, j, {players:j.players,events:j.events,rates:j.rates||{trening:0,zapas:0},paid:j.paid||{},fines:j.fines||[]}); save(); // celá záloha vrátane trénera a ďalších nastavení render(); toast('Záloha načítaná');
     }catch(err){ toast('Súbor sa nedá načítať: '+err.message); } };
   inp.click();
 }
